@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0720">
+  <meta name="robots" content="noindex, nofollow">
+  <title>For my bebi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/extras.css">
+</head>
+<body>
+
+  <!-- Shared SVG parts: the heart-in-crosshair reticle used across the app -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gPink" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffc2e0"/>
+        <stop offset="1" stop-color="#9b5cff"/>
+      </linearGradient>
+      <symbol id="i-reticle" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#gPink)" stroke-width="3" stroke-dasharray="4 9"/>
+        <circle cx="100" cy="100" r="66" fill="none" stroke="url(#gPink)" stroke-width="2.5"/>
+        <path d="M100 8v36M100 156v36M8 100h36M156 100h36" stroke="url(#gPink)" stroke-width="5" stroke-linecap="square"/>
+        <path d="M100 136C62 108 60 74 83 70c10-2 17 5 17 12 0-7 7-14 17-12 23 4 21 38-17 66z" fill="url(#gPink)"/>
+      </symbol>
+      <g id="ch-eye">
+        <ellipse rx="10" ry="14" fill="#2b1258"/>
+        <circle cx="-3.5" cy="-5" r="4.4" fill="#fff"/>
+        <circle cx="3.5" cy="5.5" r="2.1" fill="#ffc2e0"/>
+      </g>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <path d="M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1h1zm2 0h6V8a3 3 0 00-6 0v2z" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+    <div class="floaties" id="floaties"></div>
+  </div>
+
+  <header id="hud">
+    <div class="hud-brand">bebi<em>.exe</em></div>
+    <div class="hud-mid">
+      <div class="hud-steps" id="hud-steps"></div>
+      <p class="hud-label"><b id="hud-name"></b><span id="hud-count"></span></p>
+    </div>
+    <button class="hud-btn" id="btn-mute" type="button" aria-label="Sound on" aria-pressed="false">
+      <svg class="ico-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
+    </button>
+  </header>
+
+  <main id="stage">
+
+    <!-- 1. Welcome -->
+    <section class="screen" id="screen-welcome" aria-labelledby="w-title">
+      <div class="inner">
+        <svg class="reticle" viewBox="0 0 200 200" aria-hidden="true"><use href="#i-reticle"/></svg>
+        <h1 class="title" id="w-title" data-cfg="welcome.title">Are you my bebi?</h1>
+        <p class="lede" data-cfg="welcome.subtitle"></p>
+        <div class="btn-row" id="w-btns">
+          <button class="btn btn-primary" id="w-yes" type="button" data-cfg="welcome.yesLabel">Yes</button>
+          <button class="btn btn-ghost" id="w-no" type="button" data-cfg="welcome.noLabel">No</button>
+        </div>
+        <p class="taunt" id="w-taunt" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 2. Identity check -->
+    <section class="screen" id="screen-quiz" aria-labelledby="q-title">
+      <div class="inner">
+        <h2 class="h2" id="q-title" data-cfg="quiz.title">Prove it</h2>
+        <p class="lede" data-cfg="quiz.subtitle"></p>
+        <div class="panel quiz">
+          <div class="quiz-top">
+            <span id="q-count"></span>
+            <div class="bar"><i id="q-bar"></i></div>
+          </div>
+          <p class="quiz-q" id="q-text"></p>
+          <div class="opts" id="q-opts"></div>
+          <form class="q-form" id="q-form" autocomplete="off" novalidate hidden>
+            <label class="sr-only" for="q-input">Your answer</label>
+            <input id="q-input" type="text" enterkeyhint="done" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your answer">
+            <button class="btn btn-primary" id="q-submit" type="submit">Answer</button>
+          </form>
+          <p class="quiz-msg" id="q-msg" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Access granted -->
+    <section class="screen" id="screen-confirm" aria-label="Identity confirmed">
+      <div class="inner">
+        <div class="scan" id="c-scan">
+          <svg class="reticle spin" viewBox="0 0 200 200" aria-hidden="true"><use href="#i-reticle"/></svg>
+          <p class="scan-text" id="c-scan-text" aria-live="polite"></p>
+          <div class="bar"><i id="c-scan-bar"></i></div>
+        </div>
+        <div class="confirmed" id="c-done" hidden>
+          <h2 class="title sm" data-cfg="confirm.title">You are indeed my bebi!</h2>
+          <p class="lede" data-cfg="confirm.subtitle"></p>
+          <div class="panel missions-panel">
+            <h3 class="panel-title">Mission unlocked</h3>
+            <ol class="missions" id="c-missions"></ol>
+          </div>
+          <button class="btn btn-primary" id="c-accept" type="button">Accept mission</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Aim training -->
+    <section class="screen" id="screen-aim" aria-labelledby="aim-title">
+      <div class="inner">
+        <h2 class="h2" id="aim-title">Aim training</h2>
+        <div class="panel stats-panel">
+          <div class="stats">
+            <div><span>Time</span><b id="aim-time">0.0</b></div>
+            <div><span>Score</span><b id="aim-score">0</b></div>
+            <div><span>Accuracy</span><b id="aim-acc">-</b></div>
+            <div><span>Streak</span><b id="aim-streak">0</b></div>
+          </div>
+        </div>
+        <div class="panel flush arena-panel">
+          <div class="aim-arena" id="aim-arena">
+            <canvas id="aim-canvas" aria-label="Aim training arena. Click or tap the targets."></canvas>
+            <div class="aim-ov" id="aim-ov"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Memory match -->
+    <section class="screen" id="screen-memory" aria-labelledby="m-title">
+      <div class="inner">
+        <h2 class="h2" id="m-title" data-cfg="memory.title">Memory match</h2>
+        <p class="lede" data-cfg="memory.subtitle"></p>
+        <div class="panel stats-panel">
+          <div class="stats">
+            <div><span>Moves</span><b id="m-moves">0</b></div>
+            <div><span>Time</span><b id="m-time">0:00</b></div>
+            <div><span>Pairs</span><b id="m-pairs">0</b></div>
+          </div>
+        </div>
+        <div class="mem-grid" id="m-grid"></div>
+        <p class="caption" id="m-caption" aria-live="polite"></p>
+        <div class="win" id="m-win" hidden>
+          <p class="win-text" id="m-win-text"></p>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="m-shuffle" type="button">Play again</button>
+            <button class="btn btn-primary" id="m-next" type="button">Open the archives</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Sudoku -->
+    <section class="screen" id="screen-sudoku" aria-labelledby="sd-title">
+      <div class="inner top">
+        <h2 class="h2" id="sd-title">Sudoku</h2>
+        <p class="lede" data-cfg="sudoku.subtitle"></p>
+        <div class="panel stats-panel">
+          <div class="stats">
+            <div><span>Time</span><b id="sd-time">0:00</b></div>
+            <div><span>Filled</span><b id="sd-filled">0/81</b></div>
+            <div><span>Hints</span><b id="sd-hints">0</b></div>
+          </div>
+        </div>
+        <div class="sd-board" id="sd-board" role="group" aria-label="Sudoku board"></div>
+        <div class="sd-pad" id="sd-pad" role="group" aria-label="Numbers"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost sm" id="sd-erase" type="button">Erase</button>
+          <button class="btn btn-ghost sm" id="sd-hint" type="button">Hint</button>
+          <button class="btn btn-ghost sm" id="sd-new" type="button">New puzzle</button>
+        </div>
+        <div class="win" id="sd-win" hidden>
+          <p class="win-text">Solved! Every row, column and box is complete.</p>
+          <button class="btn btn-primary" id="sd-next" type="button">Next mission</button>
+        </div>
+        <button class="link-btn" id="sd-skip" type="button">Skip this one</button>
+      </div>
+    </section>
+
+    <!-- 7. Cross math -->
+    <section class="screen" id="screen-crossmath" aria-labelledby="cm-title">
+      <div class="inner top">
+        <h2 class="h2" id="cm-title">Cross math</h2>
+        <p class="lede" data-cfg="crossmath.subtitle"></p>
+        <div class="cm-grid" id="cm-grid" role="group" aria-label="Cross math grid"></div>
+        <p class="cm-msg" id="cm-msg" aria-live="polite"></p>
+        <div class="cm-tray" id="cm-tray" role="group" aria-label="Numbers to place"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost sm" id="cm-hint" type="button">Hint</button>
+          <button class="btn btn-ghost sm" id="cm-new" type="button">New puzzle</button>
+        </div>
+        <div class="win" id="cm-win" hidden>
+          <p class="win-text">Every row and column adds up. Nice!</p>
+          <button class="btn btn-primary" id="cm-next" type="button">Next mission</button>
+        </div>
+        <button class="link-btn" id="cm-skip" type="button">Skip this one</button>
+      </div>
+    </section>
+
+    <!-- 8. Word tiles -->
+    <section class="screen" id="screen-words" aria-labelledby="wd-title">
+      <div class="inner top">
+        <h2 class="h2" id="wd-title">Word tiles</h2>
+        <p class="lede" data-cfg="words.subtitle"></p>
+        <div class="panel stats-panel">
+          <div class="stats">
+            <div><span>Round</span><b id="wd-round">1/3</b></div>
+            <div><span>Score</span><b id="wd-score">0</b></div>
+            <div><span>Goal</span><b id="wd-goal">40</b></div>
+            <div><span>Words</span><b id="wd-count">0</b></div>
+          </div>
+          <div class="bar wd-goalbar"><i id="wd-bar"></i></div>
+        </div>
+        <div class="wd-rack" id="wd-rack" aria-label="Your word"></div>
+        <p class="wd-msg" id="wd-msg" aria-live="polite"></p>
+        <div class="wd-tiles" id="wd-tiles" role="group" aria-label="Letter tiles"></div>
+        <div class="btn-row wd-tools">
+          <button class="btn btn-ghost sm" id="wd-back" type="button">Back</button>
+          <button class="btn btn-ghost sm" id="wd-clear" type="button">Clear</button>
+          <button class="btn btn-ghost sm" id="wd-shuffle" type="button">Shuffle</button>
+          <button class="btn btn-ghost sm" id="wd-hint" type="button">Hint</button>
+        </div>
+        <button class="btn btn-primary" id="wd-submit" type="button">Submit word</button>
+        <ul class="wd-found" id="wd-found" aria-label="Words you found"></ul>
+        <div class="win" id="wd-win" hidden>
+          <p class="win-text" id="wd-win-text"></p>
+          <button class="btn btn-primary" id="wd-next" type="button">Next round</button>
+        </div>
+        <button class="link-btn" id="wd-skip" type="button">Skip this one</button>
+      </div>
+    </section>
+
+    <!-- 9. Memory archives -->
+    <section class="screen" id="screen-archives" aria-labelledby="a-title">
+      <div class="inner top">
+        <h2 class="h2" id="a-title" data-cfg="archives.title">Memory archives</h2>
+        <p class="lede" data-cfg="archives.subtitle"></p>
+        <div class="arch-grid" id="a-grid"></div>
+        <div class="arch-foot">
+          <p class="arch-count" id="a-count"></p>
+          <button class="btn btn-primary" id="a-next" type="button" disabled>Light the candles</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Birthday finale -->
+    <section class="screen" id="screen-finale" aria-labelledby="f-title">
+      <div class="inner">
+        <div class="garland" id="f-garland" hidden></div>
+        <h2 class="title sm" id="f-title"></h2>
+        <p class="lede" id="f-line"></p>
+        <div class="cake" id="f-cake"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="f-mic" type="button">Blow into the mic</button>
+          <button class="btn btn-primary" id="f-next" type="button" hidden>Open your letter</button>
+        </div>
+        <p class="hint" id="f-hint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 11. Personal letter -->
+    <section class="screen" id="screen-letter" aria-label="Personal letter">
+      <div class="inner top">
+        <div class="env-stage" id="l-stage">
+          <button class="envelope" id="l-envelope" type="button" aria-label="Open the envelope">
+            <span class="env-seal" aria-hidden="true">💗</span>
+          </button>
+          <p class="hint">Tap the envelope to open it.</p>
+        </div>
+        <article class="paper" id="l-paper" hidden>
+          <p class="paper-greet" id="l-greet"></p>
+          <div class="paper-text" id="l-text"></div>
+          <p class="paper-sign" id="l-sign" hidden></p>
+        </article>
+        <div class="btn-row" id="l-actions" hidden>
+          <button class="btn btn-ghost" id="l-skip" type="button">Show it all</button>
+          <button class="btn btn-primary" id="l-next" type="button" hidden>Hear the song</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Songs -->
+    <section class="screen" id="screen-music" aria-labelledby="p-heading">
+      <div class="inner">
+        <h2 class="h2" id="p-heading" data-cfg="music.heading">A song for you</h2>
+        <p class="lede" data-cfg="music.subtitle"></p>
+        <div class="panel player" id="player">
+          <div class="disc" aria-hidden="true"><div class="disc-cover" id="p-cover"></div></div>
+          <div class="p-info">
+            <h3 id="p-title"></h3>
+            <p id="p-sub"></p>
+          </div>
+          <div class="eq" id="p-eq" aria-hidden="true"></div>
+          <div class="seek">
+            <span id="p-cur">0:00</span>
+            <input type="range" id="p-seek" min="0" max="1000" value="0" aria-label="Seek">
+            <span id="p-dur">0:00</span>
+          </div>
+          <div class="controls">
+            <button class="icon-btn" id="p-prev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="btn-play" id="p-play" type="button" aria-label="Play"></button>
+            <button class="icon-btn" id="p-nextt" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg></button>
+          </div>
+          <label class="vol">Volume
+            <input type="range" id="p-vol" min="0" max="100" value="85">
+          </label>
+          <p class="p-msg" id="p-msg" role="status"></p>
+          <ul class="tracks" id="p-list"></ul>
+        </div>
+        <p class="outro" id="p-outro"></p>
+        <button class="btn btn-ghost" id="p-replay" type="button">Play it all again</button>
+        <audio id="p-audio" preload="metadata"></audio>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Guide: your artwork (or the built-in chibi as a fallback). Tap her for a tip. -->
+  <aside id="guide" aria-label="Your guide" hidden>
+    <button class="guide-av" id="guide-av" type="button" aria-label="Tap your guide for a tip">
+      <svg class="chibi m-happy" id="guide-svg" viewBox="0 0 200 230" aria-hidden="true" focusable="false">
+        <ellipse cx="100" cy="226" rx="50" ry="5" fill="rgba(0,0,0,.28)"/>
+        <!-- back hair -->
+        <path d="M30 104C24 46 64 14 100 14s76 32 70 90c-2 30-12 46-24 50H54c-12-4-22-20-24-50z" fill="#7a4a32"/>
+        <!-- arms, behind the hoodie -->
+        <g class="arm-l"><ellipse cx="50" cy="190" rx="11" ry="20" transform="rotate(10 50 190)" fill="#b78bff"/><circle cx="46" cy="209" r="8.5" fill="#ffe5d9"/></g>
+        <g class="arm-r-down"><ellipse cx="150" cy="190" rx="11" ry="20" transform="rotate(-10 150 190)" fill="#b78bff"/><circle cx="154" cy="209" r="8.5" fill="#ffe5d9"/></g>
+        <g class="arm-r-up"><ellipse cx="152" cy="171" rx="10.5" ry="20" transform="rotate(38 152 171)" fill="#b78bff"/><circle cx="165" cy="152" r="9" fill="#ffe5d9"/></g>
+        <!-- hoodie -->
+        <path d="M56 184C56 158 76 150 100 150s44 8 44 34l4 32c1 8-5 12-13 12H65c-8 0-14-4-13-12z" fill="#fff6ef"/>
+        <path d="M72 150c6 20 50 20 56 0l-8-2c-4 12-36 12-40 0z" fill="#c9a6ff"/>
+        <path d="M91 163v18M109 163v18" stroke="#ff86c0" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path transform="translate(100 202) scale(1.25)" d="M0 9C-12 0-11-9-5-9 -2-9 0-7 0-5 0-7 2-9 5-9 11-9 12 0 0 9z" fill="#ff4d9d"/>
+        <!-- head -->
+        <ellipse cx="100" cy="96" rx="66" ry="58" fill="#ffe5d9"/>
+        <path d="M36 90c-2 24 2 40 10 52 0-14-1-34 2-52z" fill="#7a4a32"/>
+        <path d="M164 90c2 24-2 40-10 52 0-14 1-34-2-52z" fill="#7a4a32"/>
+        <ellipse cx="58" cy="121" rx="10" ry="6" fill="#ff7ab8" opacity=".5"/>
+        <ellipse cx="142" cy="121" rx="10" ry="6" fill="#ff7ab8" opacity=".5"/>
+        <!-- brows -->
+        <g class="v v-brow-up" fill="none" stroke="#5a3524" stroke-width="3.5" stroke-linecap="round"><path d="M62 80Q72 74 82 80"/><path d="M118 80Q128 74 138 80"/></g>
+        <g class="v v-brow-sad" fill="none" stroke="#5a3524" stroke-width="3.5" stroke-linecap="round"><path d="M60 87L82 78"/><path d="M140 87L118 78"/></g>
+        <!-- eyes -->
+        <g class="v v-open">
+          <g transform="translate(72 102)"><g class="eye-in"><use href="#ch-eye"/></g></g>
+          <g transform="translate(128 102)"><g class="eye-in"><use href="#ch-eye"/></g></g>
+        </g>
+        <g class="v v-open-l"><g transform="translate(72 102)"><g class="eye-in"><use href="#ch-eye"/></g></g></g>
+        <g class="v v-closed" fill="none" stroke="#2b1258" stroke-width="4.5" stroke-linecap="round"><path d="M62 106Q72 92 82 106"/><path d="M118 106Q128 92 138 106"/></g>
+        <g class="v v-closed-r" fill="none" stroke="#2b1258" stroke-width="4.5" stroke-linecap="round"><path d="M118 106Q128 92 138 106"/></g>
+        <!-- mouths -->
+        <path class="v v-smile" d="M91 124Q100 133 109 124" fill="none" stroke="#b0346e" stroke-width="3.5" stroke-linecap="round"/>
+        <g class="v v-grin"><path d="M89 122Q100 142 111 122Z" fill="#8e2457"/><ellipse cx="100" cy="129.5" rx="5.5" ry="3" fill="#ff86c0"/></g>
+        <ellipse class="v v-o" cx="100" cy="128" rx="5" ry="6.5" fill="#8e2457"/>
+        <path class="v v-frown" d="M91 131Q100 122 109 131" fill="none" stroke="#b0346e" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- fringe, shine, heart clip -->
+        <path d="M36 90C36 36 164 36 164 90C154 72 142 64 128 70C120 56 104 56 98 70C90 58 72 60 66 72C56 66 44 72 36 90z" fill="#7a4a32"/>
+        <path d="M62 54c18-12 58-12 76 0" fill="none" stroke="#a8694a" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <!-- headset -->
+        <path d="M33 96C28 28 172 28 167 96" fill="none" stroke="#9b5cff" stroke-width="8" stroke-linecap="round"/>
+        <ellipse cx="32" cy="100" rx="12" ry="19" fill="#9b5cff"/><ellipse cx="32" cy="100" rx="6" ry="11" fill="#c9a6ff"/>
+        <ellipse cx="168" cy="100" rx="12" ry="19" fill="#9b5cff"/><ellipse cx="168" cy="100" rx="6" ry="11" fill="#c9a6ff"/>
+        <path d="M30 118c-2 20 18 30 40 24" fill="none" stroke="#9b5cff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="72" cy="141" r="5.5" fill="#ff4d9d"/>
+        <path transform="translate(132 60) scale(.9) rotate(15)" d="M0 9C-12 0-11-9-5-9 -2-9 0-7 0-5 0-7 2-9 5-9 11-9 12 0 0 9z" fill="#ff4d9d" stroke="#fff0f7" stroke-width="1.6"/>
+        <!-- sparkles -->
+        <g class="v v-spark" fill="#fff0f7">
+          <g transform="translate(20 42)"><path class="tw" d="M0-9L2.5-2.5 9 0 2.5 2.5 0 9-2.5 2.5-9 0-2.5-2.5z"/></g>
+          <g transform="translate(182 58) scale(.8)"><path class="tw" d="M0-9L2.5-2.5 9 0 2.5 2.5 0 9-2.5 2.5-9 0-2.5-2.5z"/></g>
+          <g transform="translate(166 14) scale(.6)"><path class="tw" fill="#ffc2e0" d="M0-9L2.5-2.5 9 0 2.5 2.5 0 9-2.5 2.5-9 0-2.5-2.5z"/></g>
+        </g>
+      </svg>
+      <img id="guide-img" alt="" hidden>
+    </button>
+    <div class="guide-bubble" id="guide-bubble" role="status" aria-live="polite">
+      <b class="guide-name" id="guide-name"></b>
+      <p id="guide-text"></p>
+    </div>
+  </aside>
+
+  <!-- Viewer: a photo and its message, full size -->
+  <div id="viewer" role="dialog" aria-modal="true" aria-label="Memory" hidden>
+    <div class="v-card">
+      <button class="v-close" id="v-close" type="button" aria-label="Close">&times;</button>
+      <img id="v-img" alt="" hidden>
+      <div class="v-body">
+        <p class="v-tag" id="v-tag" hidden></p>
+        <h3 class="v-title" id="v-title" hidden></h3>
+        <p class="v-text" id="v-text" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="balloons" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="devpanel" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/aim.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/wordlist.js"></script>
+  <script src="js/sudoku.js"></script>
+  <script src="js/crossmath.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/archives.js"></script>
+  <script src="js/finale.js"></script>
+  <script src="js/letter.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

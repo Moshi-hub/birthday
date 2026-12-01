@@ -1,0 +1,214 @@
+/* =====================================================================
+   Extras: photo pop-up, photos over the cake, and the puzzle corner
+   (sudoku, cross math, word tiles). Uses the variables from style.css.
+   ===================================================================== */
+
+/* ---------- small buttons + text link ---------- */
+.btn.sm { padding: .6em 1.15em; font-size: 1.1rem; }
+.link-btn {
+  margin-top: .2rem; padding: .5rem .8rem; border: 0; background: none;
+  font-size: .88rem; font-weight: 700; color: var(--lav-soft);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--white); }
+.stats-panel { width: min(420px, 100%); }
+.stats-panel .bar { margin-top: .55rem; }
+
+/* ---------- viewer (read a memory / look at a photo) ---------- */
+#viewer {
+  position: fixed; inset: 0; z-index: 55;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+  background: rgba(15, 7, 32, .86);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: vIn .25s ease-out;
+}
+@keyframes vIn { from { opacity: 0; } }
+.v-card {
+  position: relative; width: min(560px, 100%); max-height: 100%;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper); color: #2b1252; border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+  animation: vPop .35s cubic-bezier(.3, 1.3, .5, 1);
+}
+@keyframes vPop { from { transform: translateY(18px) scale(.96); opacity: 0; } }
+.v-card #v-img {
+  display: block; width: 100%; flex: 0 1 auto; min-height: 0;
+  max-height: 44dvh; object-fit: contain; background: #1b0e3a;
+}
+.v-body { flex: 1 1 auto; min-height: 0; padding: 1rem 1.2rem 1.3rem; text-align: left; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.v-tag { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #7a35e0; }
+.v-title { margin: .1rem 0 .45rem; font: 900 1.9rem/1 var(--f-display); }
+.v-text { font: 700 1.5rem/1.2 var(--f-hand); white-space: pre-line; }
+/* with no text (a bare photo) the picture can use more room */
+.v-card:has(.v-body > :not([hidden])) #v-img { max-height: 44dvh; }
+.v-card:not(:has(.v-body > :not([hidden]))) #v-img { max-height: 86dvh; }
+.v-body:not(:has(> :not([hidden]))) { display: none; }
+.v-close {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; padding: 0 0 3px;
+  background: rgba(15, 7, 32, .78); color: var(--white); font-size: 1.7rem; line-height: 1;
+}
+.v-close:hover { background: var(--pink); color: var(--plum); }
+body.viewer-open #guide { visibility: hidden; }
+
+/* ---------- archives: card hints ---------- */
+.pol-read { margin-top: .3rem; font-size: .8rem; font-weight: 700; color: #7a35e0; }
+.polaroid.open { cursor: pointer; }
+.polaroid.open:hover { box-shadow: 0 18px 34px rgba(0, 0, 0, .5), 0 0 0 3px var(--pink); }
+.polaroid:not(.open) .pol-read { visibility: hidden; }
+
+/* ---------- finale: photos hanging above the cake ---------- */
+.garland {
+  position: relative; width: 100%; max-width: 760px; margin: 0 auto .2rem; padding-top: 14px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem .7rem;
+}
+.garland::before { /* the string */
+  content: ""; position: absolute; left: 4%; right: 4%; top: 6px; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--pink-soft) 0 8px, transparent 8px 14px);
+  opacity: .7;
+}
+.gar-pic {
+  position: relative; width: clamp(64px, 17vw, 112px); aspect-ratio: 4 / 5; padding: 4px 4px 12px; border: 0;
+  background: var(--paper); border-radius: 2px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, .45);
+  transform: rotate(var(--r, 0deg)); transform-origin: 50% 0;
+  transition: transform .18s;
+}
+.gar-pic::before { /* the peg */
+  content: ""; position: absolute; left: 50%; top: -9px; width: 8px; height: 16px; margin-left: -4px;
+  border-radius: 2px; background: var(--lav);
+}
+.gar-pic img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--plum-2); }
+.gar-pic:hover, .gar-pic:focus-visible { transform: rotate(0deg) scale(1.12); z-index: 2; }
+.garland.drop .gar-pic { animation: garDrop .7s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: var(--d, 0s); }
+@keyframes garDrop { from { transform: translateY(-70px) rotate(calc(var(--r, 0deg) * 4)); opacity: 0; } }
+
+/* =====================================================================
+   Sudoku
+   ===================================================================== */
+.sd-board {
+  --cell: min(calc((100vw - 2.2rem) / 9), 46px, 7.4dvh);
+  display: grid; grid-template-columns: repeat(9, var(--cell)); grid-auto-rows: var(--cell);
+  border: 3px solid var(--lav-soft); border-radius: 4px; background: var(--lav-soft);
+  gap: 1px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+}
+.sd-cell {
+  position: relative; padding: 0; border: 0; border-radius: 0;
+  display: grid; place-items: center;
+  background: var(--paper); color: #6a2fd6;
+  font: 800 calc(var(--cell) * .58)/1 var(--f-display);
+  transition: background .1s;
+}
+.sd-cell.br { margin-right: 2px; }
+.sd-cell.bb { margin-bottom: 2px; }
+.sd-cell.given { color: #2b1252; font-weight: 900; background: #f0e6ff; }
+.sd-cell.hinted { color: #c01870; background: #ffe0f0; }
+.sd-cell.peer { background: #ffe9f4; }
+.sd-cell.given.peer { background: #e6d8fb; }
+.sd-cell.same { background: #ffc2e0; }
+.sd-cell.sel { background: var(--pink); color: var(--plum); box-shadow: inset 0 0 0 2px var(--plum); z-index: 1; }
+.sd-cell.err { color: #e0243e; background: #ffd6dc; }
+.sd-cell.sel.err { background: var(--coral); color: #fff; }
+.sd-cell:focus-visible { outline: 3px solid var(--pink); outline-offset: -3px; z-index: 2; }
+
+.sd-pad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .3rem; width: min(calc(100vw - 2rem), 440px); }
+.sd-num {
+  position: relative; padding: .3rem 0 .15rem; border-radius: 6px;
+  border: 1px solid rgba(255, 194, 224, .4); background: rgba(255, 255, 255, .07);
+  font: 900 1.45rem/1.05 var(--f-display);
+  display: flex; flex-direction: column; align-items: center;
+}
+.sd-num:hover { background: rgba(255, 77, 157, .25); }
+.sd-num small { font: 700 .62rem/1 var(--f-body); color: var(--lav-soft); }
+.sd-num.done { opacity: .3; }
+
+/* =====================================================================
+   Cross math
+   ===================================================================== */
+.cm-grid {
+  --cm: min(calc((100vw - 2rem) / 5.6), 74px);
+  display: grid; grid-template-columns: repeat(5, var(--cm)); grid-auto-rows: var(--cm);
+  gap: 5px; padding: .9rem; border-radius: 10px;
+  background: rgba(27, 14, 58, .8); border: 1px solid rgba(255, 194, 224, .2);
+}
+.cm-cell { display: grid; place-items: center; padding: 0; border: 0; min-width: 0; }
+.cm-num {
+  border-radius: 10px; font: 900 calc(var(--cm) * .46)/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+}
+.cm-num.given { background: #f0e6ff; color: #2b1252; }
+.cm-num.blank { background: rgba(255, 255, 255, .06); border: 2px dashed var(--pink-soft); color: var(--white); }
+.cm-num.blank:hover { background: rgba(255, 77, 157, .2); }
+.cm-num.filled { background: var(--paper); border: 2px solid var(--lav); color: #6a2fd6; }
+.cm-num.sel { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255, 77, 157, .55); }
+.cm-num.hinted { background: #ffe0f0; border: 2px solid var(--pink); color: #c01870; cursor: default; }
+.cm-op, .cm-eq { font: 900 calc(var(--cm) * .5)/1 var(--f-display); color: var(--lav-soft); }
+.cm-eq.ok { color: var(--mint); }
+.cm-eq.bad { color: var(--coral); }
+.cm-eq.idle { color: var(--lav-soft); opacity: .7; }
+.cm-gap { visibility: hidden; }
+.cm-msg { min-height: 1.5em; max-width: 36ch; font-weight: 700; color: var(--coral); }
+.cm-tray {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem;
+  min-height: 56px; width: min(420px, 100%);
+}
+.cm-chip {
+  min-width: 56px; padding: .5rem .8rem; border-radius: 10px;
+  border: 2px solid var(--lav-soft); background: var(--paper); color: #2b1252;
+  font: 900 1.6rem/1 var(--f-display); font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 0 var(--lav);
+  transition: transform .1s;
+}
+.cm-chip:hover { transform: translateY(-2px); }
+.cm-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lav); }
+.cm-done { font-size: .9rem; color: var(--lav-soft); }
+
+/* =====================================================================
+   Word tiles
+   ===================================================================== */
+.wd-rack, .wd-tiles { --t: min(56px, calc((100vw - 5.3rem) / 8)); }
+.wd-rack {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem;
+  width: min(560px, 100%); min-height: calc(var(--t) + 1.3rem); padding: .4rem;
+  border-radius: 10px; background: rgba(27, 14, 58, .8);
+  border: 2px dashed rgba(255, 194, 224, .4);
+}
+.wd-rack.shake { animation: shake .4s; }
+.wd-ph { font-size: .95rem; color: var(--lav-soft); }
+.wd-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; width: min(560px, 100%); }
+.wd-tile {
+  position: relative; width: var(--t); aspect-ratio: 1; padding: 0; font-size: calc(var(--t) * .5);
+  border: 0; border-radius: 8px;
+  background: linear-gradient(150deg, #fff6e6, #ffd9a8); color: #3a1b00;
+  box-shadow: 0 4px 0 #c98a3c, 0 6px 10px rgba(0, 0, 0, .35);
+  transition: transform .1s, opacity .15s;
+}
+.wd-tile:hover:not(:disabled) { transform: translateY(-2px); }
+.wd-tile:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #c98a3c; }
+.wd-tile .wd-l { position: absolute; inset: 0; display: grid; place-items: center; font: 900 1.25em/1 var(--f-display); padding-bottom: 2px; }
+.wd-tile .wd-v { position: absolute; right: 3px; bottom: 2px; font: 800 max(.5rem, .3em)/1 var(--f-body); }
+.wd-tile.used { opacity: .22; box-shadow: none; }
+.wd-tile.in { background: linear-gradient(150deg, #ffe0f0, var(--pink-soft)); color: var(--plum); box-shadow: 0 4px 0 var(--pink); }
+.wd-msg { min-height: 1.5em; max-width: 40ch; font-weight: 700; }
+.wd-msg.good { color: var(--mint); }
+.wd-msg.bad { color: var(--coral); }
+.wd-msg.hint { color: var(--pink-soft); }
+.wd-tools { margin-top: 0; }
+.wd-found { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; width: min(560px, 100%); }
+.wd-found li {
+  display: flex; gap: .4rem; align-items: baseline; padding: .2rem .65rem; border-radius: 999px;
+  background: rgba(155, 92, 255, .25); border: 1px solid rgba(212, 194, 255, .4); font-size: .9rem;
+}
+.wd-found b { letter-spacing: .06em; }
+.wd-found span { color: var(--mint); font-weight: 800; }
+
+/* ---------- very small phones ---------- */
+@media (max-width: 360px) {
+  .btn.sm { padding: .55em .9em; font-size: 1rem; }
+  .sd-num { font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland.drop .gar-pic, .v-card, #viewer { animation: none; }
+}
